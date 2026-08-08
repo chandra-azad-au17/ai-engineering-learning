@@ -1,4 +1,7 @@
+# ==============================
 # Python
+# ==============================
+
 __pycache__/
 *.py[cod]
 *.pyo
@@ -8,38 +11,79 @@ venv/
 .venv/
 env/
 
-# Environment variables / secrets
-.env
-.env.*
-!.env.example
-
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-
-# Jupyter
-.ipynb_checkpoints/
-
 # Python tooling
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
+# Jupyter
+.ipynb_checkpoints/
+
+
+# ==============================
+# Environment variables / secrets
+# ==============================
+
+.env
+.env.*
+!.env.example
+
+
+# ==============================
+# .NET
+# ==============================
+
+bin/
+obj/
+
+
+# ==============================
+# Node / React
+# ==============================
+
+node_modules/
+dist/
+build/
+
+
+# ==============================
+# IDE
+# ==============================
+
+.vscode/
+.idea/
+.vs/
+*.csproj.user
+
+# ==============================
+# OS
+# ==============================
+
+.DS_Store
+Thumbs.db
+
+
+# ==============================
+# Logs
+# ==============================
+
+*.log
+
+
+# ==============================
 # Local data / temporary files
+# ==============================
+
 tmp/
 temp/
 
-# Model/cache files - review before committing
+
+# ==============================
+# ML model / large binary files
+# ==============================
+
 *.pt
 *.pth
 *.onnx
 *.bin
 *.safetensors
-
