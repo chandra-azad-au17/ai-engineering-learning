@@ -3,7 +3,6 @@ from typing import List
 from models.document_record import DocumentRecord
 from models.chunk import Chunk
 
-
 class ChunkService:
     """Service responsible for splitting DocumentRecords into standard Chunk domain entities."""
 
@@ -21,7 +20,7 @@ class ChunkService:
         #return hashlib.md5(raw_id.encode("utf-8")).hexdigest()
         return raw_id
 
-    def chunk_document(self, document: DocumentRecord, document_id: str) -> List[Chunk]:
+    def chunk_document(self, document: DocumentRecord) -> List[Chunk]:
         """Splits a single DocumentRecord into a list of Chunk objects."""
         text = document.content
         if not text.strip():
@@ -37,7 +36,8 @@ class ChunkService:
 
             if not chunk_text.strip():
                 continue
-
+            
+            document_id = document.document_id
             chunk_id = self._generate_chunk_id(document_id, index)
             
             # Merge document metadata into chunk metadata
@@ -69,5 +69,5 @@ class ChunkService:
         """Utility to process a batch of (document_id, DocumentRecord) pairs."""
         all_chunks: List[Chunk] = []
         for doc_id, doc in documents:
-            all_chunks.extend(self.chunk_document(doc, doc_id))
+            all_chunks.extend(self.chunk_document(doc))
         return all_chunks

@@ -1,26 +1,30 @@
 from typing import List, Dict, Any
 from services.vector_store import VectorStore
 from models.chunk import Chunk
+from models.vector_record import VectorRecord
 
 class InMemoryVectorStore(VectorStore):
     """Temporary in-memory implementation for testing without external DB dependencies."""
 
-    def __init__(self, documents: List[Dict[str, Any]] = None):
-        self._store = documents or [
-            {
-                "text": "Our refund policy allows returns within 30 days of purchase with original receipt.",
-                "metadata": {"source": "policy.pdf", "page": 1}
-            },
-            {
-                "text": "Standard shipping takes 3-5 business days. Express shipping takes 1-2 business days.",
-                "metadata": {"source": "shipping.pdf", "page": 2}
-            }
-        ]
+    def __init__(self):
+        self._store: Dict[str, VectorRecord] = {}
+        
 
     def search(self, question: str, top_k: int = 4) -> List[Chunk]:
         # Simple placeholder match / slice for now; FAISS/Embedding logic replaces this later
-        results = self._store[:top_k]
+        records = list(self._store.values())[:top_k]
+
         return [
-            Chunk(text=item["text"], metadata=item.get("metadata"))
-            for item in results
+            Chunk(
+                chunk_id= item.chunk_id,
+                document_id= item.document_id,
+                text= item.text,
+                chunk_index = item.metadata.get("chunk_index",0),
+                metadata= item.metadata
+            )
+            for item in records
         ]
+
+    def upsert(self, vector_record: list[VectorRecord]) -> None:
+        for record in vector_record:
+            self._store[record.chunk_id] = record
