@@ -1,22 +1,30 @@
 from models.memory_record import MemoryRecord
-class MemoryService():
+
+
+class MemoryService:
 
     def __init__(self):
-        self.memory = {}
+        self._memory: dict[str, list[MemoryRecord]] = {}
 
-    def save(self, record: MemoryRecord):
+    def save(self, record: MemoryRecord) -> None:
 
-        if record.session_id not in self.memory:
-            self.memory[record.session_id] = []
-        self.memory[record.session_id].append(record)
+        conversation_id = record.conversation_id
 
+        if conversation_id not in self._memory:
+            self._memory[conversation_id] = []
 
-    def get_history(self, session_id:str):
-        
-        raw_history = self.memory.get(session_id,[])
-        return raw_history
+        self._memory[conversation_id].append(record)
 
+    def get_history(
+        self,
+        conversation_id: str,
+    ) -> list[MemoryRecord]:
 
-    def clear_session(self, session_id:str):
-        remove_session_id = self.memory.pop(session_id, "session_not_found")
-        return remove_session_id
+        return self._memory.get(conversation_id, [])
+
+    def clear_conversation(
+        self,
+        conversation_id: str,
+    ) -> None:
+
+        self._memory.pop(conversation_id, None)

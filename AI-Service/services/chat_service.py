@@ -17,10 +17,10 @@ class ChatService:
         prompt_service: PromptService,
         llm_service: LLMService
     ):
-        self.retrieval_service = retrieval_service
-        self.memory_service = memory_service
-        self.prompt_service = prompt_service
-        self.llm_service = llm_service
+        self._retrieval_service = retrieval_service
+        self._memory_service = memory_service
+        self._prompt_service = prompt_service
+        self._llm_service = llm_service
 
     async def handle_message(
         self,
@@ -29,26 +29,26 @@ class ChatService:
     ) -> str:
 
         # Step 1 - Retrieve conversation history
-        history = self.memory_service.get_history(
+        history = self._memory_service.get_history(
             conversation_id
         )
 
         # Step 2 - Retrieve relevant knowledge
-        chunks = self.retrieval_service.retrieve(
+        chunks = await self._retrieval_service.retrieve(
             question=question,
             history = history,
             top_k=4
         )
 
         # Step 3 - Build final prompt
-        prompt = self.prompt_service.build_prompt(
+        prompt = self._prompt_service.build_prompt(
             history=history,
             question=question,
             chunks=chunks
         )
 
         # Step 4 - Generate answer
-        answer = await self.llm_service.generate(
+        answer = await self._llm_service.generate(
             prompt
         )
 
@@ -59,6 +59,6 @@ class ChatService:
             answer=answer
         )
 
-        self.memory_service.save(record)
+        self._memory_service.save(record)
 
         return answer

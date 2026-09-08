@@ -15,15 +15,21 @@ from services.ingestion_service import IngestionService
 from services.vector_store import VectorStore
 from services.in_memory_vector_store import InMemoryVectorStore
 
-# Chat services
+# Retrieval & Chat services
 from services.memory_service import MemoryService
 from services.retrieval_service import RetrievalService
+from services.query_rewrite_service import QueryRewriteService
+from services.query_embedding_service import QueryEmbeddingService
 from services.prompt_service import PromptService
-from services.llm_service import LLMService
 from services.chat_service import ChatService
 
 # Embedding abstraction
 from services.embedding_provider import EmbeddingProvider
+
+# LLM Service
+from services.llm_provider import LLMProvider
+from services.llm_service import LLMService
+from services.fake_llm_provider import FakeLLMProvider
 
 
 # ============================================================
@@ -56,6 +62,23 @@ def get_memory_service() -> MemoryService:
 
 
 # ============================================================
+# LLM
+# ============================================================
+
+#_llm_service = LLMService()
+
+_llm_provider: LLMProvider = FakeLLMProvider()
+
+_llm_service = LLMService(provider=_llm_provider)
+
+def get_llm_provider() -> LLMProvider:
+    return _llm_provider
+
+def get_llm_service() -> LLMService:
+    return _llm_service
+
+
+# ============================================================
 # Embedding
 # ============================================================
 
@@ -74,6 +97,27 @@ def get_embedding_provider() -> EmbeddingProvider:
 
 def get_embedding_service() -> EmbeddingService:
     return _embedding_service
+
+
+# ============================================================
+# Query Optimization
+# ============================================================
+
+_query_rewrite_service = QueryRewriteService(
+    llm_service=_llm_service
+)
+
+_query_embedding_service = QueryEmbeddingService(
+    provider=_embedding_provider
+)
+
+
+def get_query_rewrite_service() -> QueryRewriteService:
+    return _query_rewrite_service
+
+
+def get_query_embedding_service() -> QueryEmbeddingService:
+    return _query_embedding_service
 
 
 # ============================================================
@@ -117,38 +161,39 @@ def get_ingestion_service() -> IngestionService:
 # Retrieval
 # ============================================================
 
-def get_retrieval_service() -> RetrievalService:
+_retrieval_service = RetrievalService(
+    vector_store=_vector_store,
+    query_rewrite_service=_query_rewrite_service,
+    query_embedding_service=_query_embedding_service,
+)
 
-    return RetrievalService(
-        vector_store=get_vector_store()
-    )
+
+def get_retrieval_service() -> RetrievalService:
+    return _retrieval_service
 
 
 # ============================================================
 # Prompt
 # ============================================================
 
+_prompt_service = PromptService()
+
+
 def get_prompt_service() -> PromptService:
-    return PromptService()
-
-
-# ============================================================
-# LLM
-# ============================================================
-
-def get_llm_service() -> LLMService:
-    return LLMService()
+    return _prompt_service
 
 
 # ============================================================
 # Chat
 # ============================================================
 
-def get_chat_service() -> ChatService:
+_chat_service = ChatService(
+    retrieval_service=_retrieval_service,
+    memory_service=_memory_service,
+    prompt_service=_prompt_service,
+    llm_service=_llm_service,
+)
 
-    return ChatService(
-        retrieval_service=get_retrieval_service(),
-        memory_service=get_memory_service(),
-        prompt_service=get_prompt_service(),
-        llm_service=get_llm_service()
-    )
+
+def get_chat_service() -> ChatService:
+    return _chat_service

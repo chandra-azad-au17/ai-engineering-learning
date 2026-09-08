@@ -7,7 +7,7 @@ class QueryRewriteService():
         self._llm = llm_service
 
 
-    def rewrite(self, history:list[MemoryRecord], question:str) -> str:
+    async def rewrite(self, history:list[MemoryRecord], question:str) -> str:
 
         prompt=f"""
             Rewrite the user's question into a standalone search query.
@@ -32,6 +32,6 @@ class QueryRewriteService():
             Return only keywords.
             """
 
-        query_rewrite_response = self._llm.invoke(prompt)
+        query_rewrite_response = await self._llm.generate(prompt)
 
         return query_rewrite_response
